@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shinkanzen Master N2 Dokkai - Phần 3.3 Hiểu tổng hợp (Luyện tập 62–64)</title>
+  <style>
+    :root {
+      --pink-dark: #c95679;
+      --pink-mid: #e28da7;
+      --pink-soft: #fff0f4;
+      --pink-border: #f3cdd9;
+      --text-main: #2f2327;
+      --text-sub: #7a5f68;
+      --ok-bg: #e8f8ee;
+      --ok-border: #2f9e5b;
+      --ok-text: #1c5c36;
+      --err-bg: #fdeaea;
+      --err-border: #d94848;
+      --err-text: #7d2323;
+      --reading-size: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      min-height: 100vh;
+      color: var(--text-main);
+      padding: 20px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 228, 236, 0.95) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(248, 187, 208, 0.85) 0%, transparent 45%),
+        linear-gradient(135deg, #fde2e9 0%, #f8d4e0 50%, #f5e1ea 100%);
+      overflow-x: hidden;
+    }
+
+    .petal {
+      position: fixed;
+      top: -30px;
+      background: linear-gradient(135deg, #ffc2d4 0%, #ff9ebb 100%);
+      border-radius: 150% 0 150% 0;
+      opacity: 0.65;
+      pointer-events: none;
+      z-index: 0;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 0.75; }
+      100% { transform: translateY(105vh) rotate(360deg) translateX(55px); opacity: 0.15; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 26px;
+      padding: 26px 30px 30px;
+      box-shadow: 0 20px 50px rgba(201, 86, 121, 0.2);
+      backdrop-filter: blur(8px);
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid #f4d5df;
+      margin-bottom: 18px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      border: 1.5px solid var(--pink-border);
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .tool-btn:hover { background: #ffe2ea; }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--pink-dark);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(201, 86, 121, 0.28);
+    }
+    .tab-btn:hover:not(.active) { background: #ffe2ea; }
+
+    .intro-box {
+      font-size: 15px;
+      color: #5c3d47;
+      background: #fff0f4;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    .passage-card {
+      background: #fff9fb;
+      border: 1.5px solid var(--pink-border);
+      border-left: 6px solid var(--pink-dark);
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+
+    .sec-label {
+      display: inline-block;
+      background: var(--pink-dark);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .jp-text {
+      font-size: var(--reading-size);
+      line-height: 1.85;
+      color: #24191c;
+    }
+
+    .vi-trans {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 14px;
+      background: #fff0f4;
+      border-radius: 10px;
+      font-size: calc(var(--reading-size) - 2.5px);
+      line-height: 1.6;
+      color: #5d3e48;
+      border-left: 3px solid var(--pink-mid);
+    }
+    .vi-trans.show { display: block; animation: fadeIn 0.25s ease; }
+
+    .question-card {
+      background: #fff;
+      border: 1.5px solid #f0d7e0;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .q-title {
+      font-size: calc(var(--reading-size) - 1px);
+      font-weight: 800;
+      color: var(--pink-dark);
+      margin-bottom: 4px;
+    }
+
+    .q-vi {
+      font-size: 14px;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+      display: none;
+    }
+    .q-vi.show { display: block; }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #ebd0da;
+      background: #fff;
+      font-size: calc(var(--reading-size) - 2px);
+      line-height: 1.5;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .opt-num {
+      font-weight: 800;
+      color: var(--pink-dark);
+      min-width: 22px;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--pink-dark);
+      background: #fff6f9;
+      transform: translateY(-1px);
+    }
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+      font-weight: 700;
+    }
+    .opt-btn.correct .opt-num { color: var(--ok-text); }
+    .opt-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+    .opt-btn.wrong .opt-num { color: var(--err-text); }
+
+    .q-exp-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #fff9fb;
+      border-left: 3px solid var(--pink-dark);
+      border-radius: 8px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #4b363d;
+    }
+    .q-exp-box.show { display: block; animation: fadeIn 0.25s ease; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      min-width: 170px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      border: 1.5px solid var(--pink-border);
+      transition: all 0.18s;
+    }
+    .toggle-btn.active {
+      background: var(--pink-dark);
+      color: #fff;
+      border-color: var(--pink-dark);
+    }
+    .toggle-btn:hover:not(.active) { background: #ffe2ea; }
+
+    .panel {
+      display: none;
+      background: #fff9fb;
+      border: 1.5px dashed #e5b3c4;
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .panel.show { display: block; animation: fadeIn 0.25s ease; }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      margin-bottom: 10px;
+    }
+
+    table.vocab-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+    }
+    table.vocab-table th, table.vocab-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #f2d5df;
+      text-align: left;
+    }
+    table.vocab-table th {
+      background: #ffe9f0;
+      color: var(--pink-dark);
+      font-weight: 800;
+    }
+    .hv-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pink-dark);
+      background: #fff0f4;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      gap: 10px;
+    }
+    .nav-step-btn {
+      border: none;
+      background: var(--pink-dark);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-step-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .nav-step-btn:hover:not(:disabled) { background: #b44668; }
+
+    .finish-screen {
+      display: none;
+      text-align: center;
+      padding: 40px 24px;
+      background: #fff9fb;
+      border: 1.5px solid var(--pink-border);
+      border-radius: 22px;
+      margin: 10px 0 18px;
+      animation: fadeIn 0.35s ease;
+    }
+    .finish-screen.show { display: block; }
+    .finish-icon { font-size: 60px; margin-bottom: 12px; }
+    .finish-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      margin-bottom: 12px;
+    }
+    .finish-score {
+      display: inline-block;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ok-text);
+      background: var(--ok-bg);
+      border: 1.5px solid var(--ok-border);
+      padding: 8px 22px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .finish-msg {
+      font-size: 16px;
+      color: var(--text-sub);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .finish-btn {
+      border: none;
+      background: var(--pink-dark);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 13px 26px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 6px 16px rgba(201, 86, 121, 0.25);
+    }
+    .finish-btn:hover { background: #b44668; transform: translateY(-1px); }
+    .hidden { display: none !important; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-header">
+      <div>
+        <div class="brand-title">🌸 Shinkanzen Master N2 Dokkai — 統合理解 (Hiểu tổng hợp)</div>
+        <div class="brand-sub">Phần 3.3: Hiểu tổng hợp • Luyện tập 62–64</div>
+      </div>
+      <div class="toolbar">
+        <button class="tool-btn" onclick="changeFont(-1)" title="Giảm cỡ chữ">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)" title="Tăng cỡ chữ">A+</button>
+        <button class="tool-btn" onclick="resetCurrent()">Làm lại ↻</button>
+      </div>
+    </div>
+
+    <div class="nav-tabs" id="navTabs"></div>
+
+    <div id="lessonContent"></div>
+
+    <div id="finishScreen" class="finish-screen">
+      <div class="finish-icon">🎉🌸🏆🌸🎉</div>
+      <div class="finish-title">Chúc mừng bạn đã hoàn thành!</div>
+      <div class="finish-score" id="finalScoreText">Kết quả: 0 / 6 câu đúng</div>
+      <p class="finish-msg">
+        Bạn đã hoàn thành <strong>Luyện tập 62–64</strong> thuộc <strong>Phần 3.3: Hiểu tổng hợp (統合理解)</strong> — khép lại toàn bộ bài tập trong file <em>n2 2-2.pdf</em>!<br />
+        Cảm ơn bạn đã chăm chỉ luyện tập — chúc bạn học thật tốt và chinh phục thành công JLPT N2 nhé! 🌸
+      </p>
+      <button class="finish-btn" onclick="restartAll()">Luyện tập lại từ đầu ↻</button>
+    </div>
+
+    <div class="footer-nav">
+      <button class="nav-step-btn" id="prevBtn" onclick="goStep(-1)">← Bài trước</button>
+      <button class="nav-step-btn" id="nextBtn" onclick="goStep(1)">Bài tiếp theo →</button>
+    </div>
+  </div>
+
+  <script>
+    const data = [
+  {
+    "id": 62,
+    "title": "練習62 (Luyện tập 62)",
+    "source": "Shinkanzen Master N2 Dokkai — Phần 3.3 Hiểu tổng hợp (trang 152–153)",
+    "intro": "次のAとBは、ともに朝の読書（朝読）について書かれた文章である。AとBの両方を読んで、後の問いに対する答えとして最もよいものを一つ選びなさい。",
+    "intro_vi": "A và B dưới đây đều là những bài viết về hoạt động đọc sách buổi sáng (Asadoku). Hãy đọc cả A và B rồi chọn đáp án đúng nhất cho các câu hỏi sau.",
+    "sections": [
+      {
+        "label": "A",
+        "jp": "27日から秋の読書週間が始まったが、朝の読書（朝読）を学校の活動に取り入れている小中・高校が全国で2万6732校にのぼり、全体の72%を占めていることが、朝の読書推進協議会（大塚笑子理事長）の調査で分かった。朝に本を読むと落ち着いた気持ちで一日のスタートが切れるなど、効果を実感する声も広がっているという。<br/>朝読は「毎日やる」「みんなでやる」「好きな本でよい」「ただ読むだけ」が4原則。1988年に千葉県の2人の教師が始めたのがきっかけだった。同協議会は本の取次会社トーハンの協力で97年から実施率などを調べており、10月25日現在で小学校と中学校はそれぞれ76%、高校は42%で朝読をしていた。（朝日新聞 2010年10月28日）",
+        "vi": "Tuần lễ đọc sách mùa thu đã bắt đầu từ ngày 27. Theo khảo sát của Hội đồng thúc đẩy đọc sách buổi sáng (Chủ tịch Emiko Otsuka), số trường tiểu học, THCS và THPT trên toàn quốc đưa hoạt động đọc sách buổi sáng (Asadoku) vào chương trình nhà trường lên tới 26.732 trường, chiếm 72% tổng số. Cũng có nhiều ý kiến thực tế ghi nhận hiệu quả như việc đọc sách buổi sáng giúp bắt đầu một ngày mới với tâm trạng bình tĩnh.<br/>Asadoku có 4 nguyên tắc: 'làm mỗi ngày', 'mọi người cùng làm', 'sách yêu thích là được', 'chỉ đọc thôi'. Hoạt động này khởi nguồn từ hai giáo viên ở tỉnh Chiba vào năm 1988. Hội đồng cùng công ty phân phối sách Tohan đã khảo sát tỷ lệ thực hiện từ năm 1997; tính đến ngày 25/10, tỷ lệ thực hiện ở tiểu học và THCS đều là 76%, THPT là 42%. (Asahi Shimbun 28/10/2010)"
+      },
+      {
+        "label": "B",
+        "jp": "本校では、2002年から朝読を始めました。毎朝授業の前に、生徒は、床に座るなどいろいろな姿勢で読書をしていますが、どんな姿勢でも静かに好きな本が読めれば、それでいいと考えています。<br/>「基礎学力となる“読む力”をつけよう」という目標で始めた活動ですが、始めてみると、教室が落ち着いたことに驚きました。遅刻も少なくなり、毎朝いい雰囲気で一日を始められるようになりました。<br/>今では生徒の中から「図書室の本をもっと増やそう」という声も上がっています。一番の効果は、学校全体の雰囲気が良くなったことだと言えるかもしれません。",
+        "vi": "Trường chúng tôi bắt đầu Asadoku từ năm 2002. Mỗi sáng trước giờ học, học sinh đọc sách với nhiều tư thế khác nhau như ngồi trên sàn, nhưng chúng tôi nghĩ dù tư thế nào miễn là có thể đọc yên lặng cuốn sách mình thích là được.<br/>Hoạt động này được bắt đầu với mục tiêu 'rèn luyện năng lực đọc — nền tảng của học lực cơ bản', nhưng khi bắt tay vào làm, chúng tôi đã rất ngạc nhiên khi lớp học trở nên trầm lắng, ổn định hơn. Số lượng đi học muộn cũng giảm đi, và mỗi sáng đều có thể bắt đầu một ngày mới trong bầu không khí tốt đẹp.<br/>Giờ đây trong học sinh còn có ý kiến 'Hãy tăng thêm sách trong thư viện trường đi'. Có thể nói hiệu quả lớn nhất chính là bầu không khí chung của cả trường đã trở nên tốt hơn."
+      }
+    ],
+    "questions": [
+      {
+        "q": "問1 「朝読」についての説明で、最も適切なものはどれか。",
+        "q_vi": "Câu 1: Giải thích nào sau đây phù hợp nhất về 'Asadoku' (đọc sách buổi sáng)?",
+        "options": [
+          "授業が始まる前の時間に本を読むという活動で、二人の教師が始めた。",
+          "「基礎学力となる“読む力”をつけよう」という活動で、2002年に始まった。",
+          "秋の読書週間に毎年行われる活動で、年々取り入れる学校が増えている。",
+          "毎朝本を読むという活動で、いろいろな姿勢で読むことをすすめている。"
+        ],
+        "correctIndex": 0,
+        "explanation": "Kết hợp thông tin từ A và B: A nói khởi nguồn do hai giáo viên ở Chiba bắt đầu năm 1988; B nói thực hiện trước giờ học mỗi sáng (毎朝授業の前に) → Đáp án 1 đúng."
+      },
+      {
+        "q": "問2 「朝読」について、AとBにはどのような内容が書かれているか。",
+        "q_vi": "Câu 2: Về 'Asadoku', A và B viết những nội dung như thế nào?",
+        "options": [
+          "AもBも、朝読に関する調査結果を報告している。",
+          "AもBも、朝読の効果を紹介して感想を述べている。",
+          "Aは朝読に関する調査結果を報告し、Bは朝読の効果と感想を述べている。",
+          "Aは朝読の効果と感想を述べ、Bは朝読に関する調査結果を報告している。"
+        ],
+        "correctIndex": 2,
+        "explanation": "A là bài báo đưa ra số liệu/kết quả khảo sát toàn quốc (調査で分かった). B là chia sẻ thực tế của một trường về hiệu quả và cảm nhận sau khi triển khai → Đáp án 3 đúng."
+      }
+    ],
+    "vocab": [
+      {
+        "word": "推進協議会",
+        "hira": "すいしんきょうぎかい",
+        "hv": "SUY TIẾN HIỆP NGHỊ HỘI",
+        "meaning": "hội đồng thúc đẩy"
+      },
+      {
+        "word": "実施率",
+        "hira": "じっしりつ",
+        "hv": "THỰC THI SUẤT",
+        "meaning": "tỷ lệ thực hiện"
+      },
+      {
+        "word": "基礎学力",
+        "hira": "きそがくりょく",
+        "hv": "CƠ SỞ HỌC LỰC",
+        "meaning": "học lực cơ bản"
+      },
+      {
+        "word": "雰囲気",
+        "hira": "ふんいき",
+        "hv": "PHÂN VI KHÍ",
+        "meaning": "bầu không khí"
+      },
+      {
+        "word": "姿勢",
+        "hira": "しせい",
+        "hv": "TƯ THẾ",
+        "meaning": "tư thế"
+      }
+    ]
+  },
+  {
+    "id": 63,
+    "title": "練習63 (Luyện tập 63)",
+    "source": "Shinkanzen Master N2 Dokkai — Phần 3.3 Hiểu tổng hợp (trang 154–155)",
+    "intro": "次のAとBは、それぞれ「ほめる」ことをテーマにした本の一部である。両方を読んで、後の問いに対する答えとして最もよいものを一つ選びなさい。",
+    "intro_vi": "A và B dưới đây đều là trích đoạn từ các cuốn sách có chủ đề về 'khen ngợi'. Hãy đọc cả hai rồi chọn đáp án đúng nhất.",
+    "sections": [
+      {
+        "label": "A",
+        "jp": "「ホメ言葉って、本当に効果的なのかな？」と懐疑的な読者がいらっしゃるかもしれません。（中略）たしかに人によっては、せっかくホメてあげても、「いやぁ、ホメすぎですよ」「そんなことないですよ」「うぬぼれちゃいますから、もう勘弁してくださいよ」と軽く流してしまう人がいないわけではありません。<br/>このように流されてしまうと、私たちは、「あれっ、ホメないほうがよかったのかな？」と心配になってしまいますが、そんなことはないのです。相手は、もう間違いなく喜んでおりますから、やめることなく、これからもどんどんホメてあげてください。<br/>ホメ言葉というのは、ジワジワと効いてくる麻酔のような性質を持っていて、「私は、ほかの人のお世辞などに影響されないぞ」という人でも、自分でも気づかないうちに影響を受けてしまうもの。ホメ言葉は、まさに無意識的に働いて、相手の行動を変えさせてしまうほどの力を持っているのです。",
+        "vi": "Có lẽ sẽ có độc giả hoài nghi rằng 'Lời khen liệu có thực sự hiệu quả không?'. (lược) Quả thực tùy người, dù ta mất công khen ngợi nhưng vẫn có những người gạt đi nhẹ nhàng kiểu 'Khen quá lời rồi', 'Không có đâu ạ', 'Tôi lại tự mãn mất, tha cho tôi đi'.<br/>Khi bị gạt đi như thế, ta dễ lo lắng không biết có nên ngừng khen không, nhưng hoàn toàn không phải vậy. Đối phương chắc chắn đang vui lắm đấy, nên đừng ngừng lại mà hãy tiếp tục khen ngợi thật nhiều nhé.<br/>Lời khen mang tính chất như thuốc mê ngấm dần, ngay cả những người tự nhủ 'Tôi không bị ảnh hưởng bởi lời nịnh hót đâu' cũng sẽ bị tác động lúc nào không hay. Lời khen hoạt động một cách vô thức và có sức mạnh đến mức làm thay đổi hành động của đối phương."
+      },
+      {
+        "label": "B",
+        "jp": "古代ローマの英雄カエサルは「人は見たいと欲するものしか見ようとしない」と言ったというが、通常、人は自分が興味関心のあることについてしか目を向けようとしない。けれども「ほめる」という意識を持って人を観察しているうちに視野が広がっていき、これまで気がついていなかったその人の魅力や長所が見えるようになってくる。ほかの人は見えていないその人の魅力に、自分だけが気づくといったことも可能になるのだ。<br/>ほめることが上手な人は、それだけ人や世界の美しいところ、素敵なところを見つけ出すのがうまいということだ。つまり自分を「ほめる体質」に変えることは、人を幸せにするだけではなく、自分自身の人生を豊かで彩りあるものにすることにもつながるのだ。",
+        "vi": "Nghe nói vị anh hùng La Mã cổ đại Caesar từng nói 'Con người chỉ muốn nhìn những thứ họ khao khát được thấy', và thông thường người ta chỉ để mắt tới những gì mình hứng thú quan tâm. Thế nhưng khi quan sát người khác với ý thức 'khen ngợi', tầm nhìn của ta sẽ dần mở rộng và bắt đầu nhìn thấy những nét quyến rũ, ưu điểm của họ mà trước giờ ta chưa nhận ra. Thậm chí ta còn có thể là người duy nhất nhận ra nét thu hút đó của đối phương.<br/>Người giỏi khen ngợi cũng là người giỏi tìm ra những điểm đẹp đẽ, tuyệt vời của con người và thế giới. Tóm lại, biến bản thân thành người có 'tố chất hay khen ngợi' không chỉ giúp người khác hạnh phúc mà còn khiến chính cuộc đời mình trở nên phong phú và rực rỡ sắc màu hơn."
+      }
+    ],
+    "questions": [
+      {
+        "q": "問1 AとBは「ほめること」についてどのように考えているか。",
+        "q_vi": "Câu 1: A và B nghĩ như thế nào về việc 'khen ngợi'?",
+        "options": [
+          "AもBも、ほめることは良いことだと考え、ほめることをすすめている。",
+          "Aは、ほめることを無条件にすすめているのに対し、Bは、ほめることで相手を変えなければならないと述べている。",
+          "Aは、ほめることで相手を変えなければならないと述べているのに対し、Bはほめることを無条件にすすめている。",
+          "AもBも、ほめることは良いことだが、ほめることで相手を変えなければならないと述べている。"
+        ],
+        "correctIndex": 0,
+        "explanation": "Cả A và B đều khẳng định mặt tích cực của việc khen ngợi và khuyên nên khen ngợi người khác (A: どんどんホメてあげてください; B: 自分を「ほめる体質」に変えることは…つながる) → Đáp án 1 đúng."
+      },
+      {
+        "q": "問2 AとBは「ほめること」について、どのようなことを主張しているか。",
+        "q_vi": "Câu 2: A và B chủ trương điều gì về việc 'khen ngợi'?",
+        "options": [
+          "Aは「ほめる人」に及ぼす効果について、Bは「ほめられる人」に及ぼす効果について述べている。",
+          "Aは「ほめられる人」に及ぼす効果について、Bは「ほめる人」に及ぼす効果について述べている。",
+          "AもBも「ほめる人」に及ぼす効果について述べている。",
+          "AもBも「ほめられる人」に及ぼす効果について述べている。"
+        ],
+        "correctIndex": 1,
+        "explanation": "A tập trung vào tác động lên <strong>người được khen</strong> (相手は喜んでいる, 相手の行動を変えさせてしまう). B tập trung vào tác động lên <strong>người đi khen</strong> (視野が広がっていく, 自分自身の人生を豊かにする) → Đáp án 2 đúng."
+      }
+    ],
+    "vocab": [
+      {
+        "word": "懐疑的",
+        "hira": "かいぎてき",
+        "hv": "HOÀI NGHI ĐÍCH",
+        "meaning": "hoài nghi, nghi ngờ"
+      },
+      {
+        "word": "うぬぼれる",
+        "hira": "うぬぼれる",
+        "hv": "",
+        "meaning": "tự mãn, tự cao"
+      },
+      {
+        "word": "麻酔",
+        "hira": "ますい",
+        "hv": "MA TÚY",
+        "meaning": "thuốc mê, sự gây mê"
+      },
+      {
+        "word": "お世辞",
+        "hira": "おせじ",
+        "hv": "THẾ TỪ",
+        "meaning": "lời nịnh hót, xã giao"
+      },
+      {
+        "word": "彩りある",
+        "hira": "いろどりある",
+        "hv": "THẢI",
+        "meaning": "đầy màu sắc, rực rỡ"
+      }
+    ]
+  },
+  {
+    "id": 64,
+    "title": "練習64 (Luyện tập 64)",
+    "source": "Shinkanzen Master N2 Dokkai — Phần 3.3 Hiểu tổng hợp (trang 156–157)",
+    "intro": "次の文章はマリアさんが友人の山田さんから受け取ったメールである。3通のメールを読んで、後の問いに対する答えとして、最もよいものを一つ選びなさい。",
+    "intro_vi": "Dưới đây là 3 bức email Maria nhận được từ người bạn Yamada. Hãy đọc cả 3 email và chọn đáp án đúng nhất.",
+    "sections": [
+      {
+        "label": "A",
+        "jp": "<strong>件名：山田です</strong><br/>マリアさん、お久しぶりです。元気ですか。<br/>新しい会社に入って3か月ですね。仕事にはもう慣れましたか。<br/>僕もこの4月から、新しい部署に配属されました。前の仕事はデスクワークばかりで、一時は辞めようかと思ったほどでしたが、今はお客さんと話す機会も多く、とてもやりがいがあります。お客さんとのやり取りは緊張しますが、こちらの仕事のほうが僕には合っているような気がします。<br/>さて、来週なのですが、そちらに1週間出張することになりました。木曜日か金曜日の夜、時間が取れませんか。どちらでも構いません。もしよければ、食事でもどうですか。久しぶりにいろいろ話しましょう。では、都合を知らせてください。　山田",
+        "vi": "<strong>Tiêu đề: Yamada đây</strong><br/>Maria à, lâu rồi không gặp, bạn khỏe không? Bạn vào công ty mới được 3 tháng rồi nhỉ, quen việc chưa?<br/>Từ tháng 4 này mình cũng được phân công sang bộ phận mới. Công việc trước toàn ngồi bàn giấy, có lúc mình đã định nghỉ việc, nhưng giờ được nói chuyện nhiều với khách hàng nên rất có động lực. Tuy giao tiếp với khách cũng căng thẳng nhưng mình thấy công việc này hợp với mình hơn.<br/>À, tuần sau mình có chuyến công tác 1 tuần tới chỗ bạn. Tối thứ 5 hoặc thứ 6 bạn có rảnh không? Hôm nào cũng được. Nếu được thì đi ăn tối cùng nhau nhé. Hãy báo lịch thuận tiện cho mình biết nha. — Yamada"
+      },
+      {
+        "label": "B",
+        "jp": "<strong>件名：Re: Re: 山田です</strong><br/>マリアさん、早速のお返事ありがとうございます。<br/>では、木曜日にしましょう。以前マリアさんと一緒に行ったレストラン「アローロ」でいいですか。おいしかったので、また是非行きたいと思っていました。<br/>17時45分ごろ、レストランで会いましょう。予約しておきます。　山田",
+        "vi": "<strong>Tiêu đề: Re: Re: Yamada đây</strong><br/>Maria à, cảm ơn bạn đã trả lời ngay nhé.<br/>Vậy chốt tối thứ 5 đi. Chọn nhà hàng 'Alloro' trước đây mình từng đi cùng bạn được không? Ở đó ngon nên mình rất muốn quay lại.<br/>Khoảng 17:45 gặp nhau ở nhà hàng nhé. Mình sẽ đặt bàn trước. — Yamada"
+      },
+      {
+        "label": "C",
+        "jp": "<strong>件名：Re: Re: Re: Re: 山田です</strong><br/>マリアさん<br/>レストランに電話をしましたが、予約がいっぱいで取れませんでした。最近の東京のことはよく知らないので、どこかいいレストランを予約してもらってもいいですか。<br/>よろしくお願いします。　山田",
+        "vi": "<strong>Tiêu đề: Re: Re: Re: Re: Yamada đây</strong><br/>Maria à,<br/>Mình có gọi điện cho nhà hàng rồi nhưng kín chỗ mất rồi nên không đặt được. Mình không rành Tokyo dạo gần đây lắm, bạn giúp mình đặt một nhà hàng nào đó ngon ngon được không?<br/>Nhờ bạn nhé. — Yamada"
+      }
+    ],
+    "questions": [
+      {
+        "q": "問1 山田さんの最近の様子は次のうちどれか。",
+        "q_vi": "Câu 1: Tình hình gần đây của anh Yamada là câu nào?",
+        "options": [
+          "新しい会社に移った。",
+          "今までと同じ仕事をしている。",
+          "同じ会社の新しい部署に移った。",
+          "新しい部署に移ったが、辞めようと思っている。"
+        ],
+        "correctIndex": 2,
+        "explanation": "Trong email A: 「僕もこの4月から、<strong>新しい部署に配属されました</strong>。」 (chuyển sang bộ phận mới trong cùng công ty), chứ không phải đổi công ty (Maria mới là người vào công ty mới) → Đáp án 3 đúng."
+      },
+      {
+        "q": "問2 マリアさんがすることは何か。",
+        "q_vi": "Câu 2: Việc Maria cần làm là gì?",
+        "options": [
+          "木曜日の17時45分頃アローロに行く。",
+          "金曜日に空いているレストランを探して予約し、山田さんに知らせる。",
+          "山田さんが金曜日のレストランの予約をしてくれるので、連絡を待つ。",
+          "いいレストランを探して、木曜日の予約をし、山田さんに知らせる。"
+        ],
+        "correctIndex": 3,
+        "explanation": "Email B chốt <strong>ngày thứ 5</strong>. Email C báo nhà hàng 'Alloro' đã kín chỗ và nhờ Maria đặt một nhà hàng khác ngon ngon (いいレストランを予約してもらってもいいですか) → Đáp án 4 đúng."
+      }
+    ],
+    "vocab": [
+      {
+        "word": "配属される",
+        "hira": "はいぞくされる",
+        "hv": "PHỐI THUỘC",
+        "meaning": "được phân công (bộ phận mới)"
+      },
+      {
+        "word": "デスクワーク",
+        "hira": "デスクワーク",
+        "hv": "",
+        "meaning": "công việc bàn giấy, văn phòng"
+      },
+      {
+        "word": "やりがい",
+        "hira": "やりがい",
+        "hv": "",
+        "meaning": "động lực, ý nghĩa công việc"
+      },
+      {
+        "word": "出張する",
+        "hira": "しゅっちょうする",
+        "hv": "XUẤT TRƯƠNG",
+        "meaning": "đi công tác"
+      },
+      {
+        "word": "早速",
+        "hira": "さっそく",
+        "hv": "TẢO TỐC",
+        "meaning": "ngay lập tức, nhanh chóng"
+      }
+    ]
+  }
+];
+    let currentIdx = 0;
+    let fontSize = 18;
+    let showTrans = false;
+    let showExp = false;
+    let showVocab = false;
+    let selectedMap = {};
+    let isFinished = false;
+
+    function createPetals() {
+      for (let i = 0; i < 16; i++) {
+        const p = document.createElement('div');
+        p.className = 'petal';
+        const s = Math.random() * 10 + 8;
+        p.style.width = s + 'px';
+        p.style.height = (s * 0.72) + 'px';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.animationDuration = (Math.random() * 8 + 8) + 's';
+        p.style.animationDelay = (Math.random() * 8) + 's';
+        document.body.appendChild(p);
+      }
+    }
+
+    function changeFont(delta) {
+      fontSize = Math.max(15, Math.min(26, fontSize + delta));
+      document.documentElement.style.setProperty('--reading-size', fontSize + 'px');
+    }
+
+    function selectExercise(idx) {
+      isFinished = false;
+      currentIdx = idx;
+      showTrans = false;
+      showExp = false;
+      showVocab = false;
+      render();
+    }
+
+    function goStep(dir) {
+      if (isFinished && dir === -1) {
+        selectExercise(data.length - 1);
+        return;
+      }
+      const next = currentIdx + dir;
+      if (next >= 0 && next < data.length) {
+        selectExercise(next);
+      } else if (next === data.length && dir === 1) {
+        showFinishScreen();
+      }
+    }
+
+    function showFinishScreen() {
+      isFinished = true;
+      let totalQ = 0;
+      let correctCount = 0;
+      data.forEach((p, pIdx) => {
+        p.questions.forEach((q, qIdx) => {
+          totalQ++;
+          const key = `${pIdx}-${qIdx}`;
+          if (selectedMap[key] === q.correctIndex) correctCount++;
+        });
+      });
+      const percent = Math.round((correctCount / totalQ) * 100);
+      document.getElementById('finalScoreText').textContent = `Kết quả: ${correctCount} / ${totalQ} câu đúng (${percent}%)`;
+      document.getElementById('lessonContent').classList.add('hidden');
+      document.getElementById('finishScreen').classList.add('show');
+      document.getElementById('prevBtn').disabled = false;
+      document.getElementById('prevBtn').textContent = '← Xem lại bài cuối';
+      document.getElementById('nextBtn').style.display = 'none';
+      renderTabs();
+    }
+
+    function restartAll() {
+      selectedMap = {};
+      selectExercise(0);
+    }
+
+    function resetCurrent() {
+      const p = data[currentIdx];
+      p.questions.forEach((_, qIdx) => {
+        delete selectedMap[`${currentIdx}-${qIdx}`];
+      });
+      showTrans = false;
+      showExp = false;
+      showVocab = false;
+      render();
+    }
+
+    function pickOption(qIdx, optIdx) {
+      selectedMap[`${currentIdx}-${qIdx}`] = optIdx;
+      render();
+    }
+
+    function togglePanel(type) {
+      if (type === 'trans') showTrans = !showTrans;
+      if (type === 'exp') showExp = !showExp;
+      if (type === 'vocab') showVocab = !showVocab;
+      render();
+    }
+
+    function renderTabs() {
+      const nav = document.getElementById('navTabs');
+      nav.innerHTML = data.map((item, idx) => `
+        <button class="tab-btn ${(!isFinished && idx === currentIdx) ? 'active' : ''}" onclick="selectExercise(${idx})">
+          ${item.title}
+        </button>
+      `).join('');
+    }
+
+    function render() {
+      renderTabs();
+      const item = data[currentIdx];
+
+      const sectionsHtml = item.sections.map(s => `
+        <div class="passage-card">
+          <div class="sec-label">Đoạn ${s.label}</div>
+          <div class="jp-text">${s.jp}</div>
+          <div class="vi-trans ${showTrans ? 'show' : ''}"><strong>Dịch:</strong> ${s.vi}</div>
+        </div>
+      `).join('');
+
+      const questionsHtml = item.questions.map((qObj, qIdx) => {
+        const key = `${currentIdx}-${qIdx}`;
+        const chosen = selectedMap[key];
+        const answered = chosen !== undefined;
+
+        const optsHtml = qObj.options.map((opt, optIdx) => {
+          let cls = 'opt-btn';
+          if (answered) {
+            if (optIdx === qObj.correctIndex) cls += ' correct';
+            else if (optIdx === chosen) cls += ' wrong';
+          }
+          return `
+            <button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickOption(${qIdx}, ${optIdx})">
+              <span class="opt-num">${optIdx + 1}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="question-card">
+            <div class="q-title">${qObj.q}</div>
+            <div class="q-vi ${showTrans ? 'show' : ''}">${qObj.q_vi}</div>
+            <div class="options-grid">${optsHtml}</div>
+            <div class="q-exp-box ${showExp ? 'show' : ''}">
+              <strong>💡 Giải thích (Đáp án ${qObj.correctIndex + 1}):</strong> ${qObj.explanation}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const vocabRows = item.vocab.map(v => `
+        <tr>
+          <td><strong>${v.word}</strong></td>
+          <td>${v.hira}</td>
+          <td>${v.hv ? `<span class="hv-tag">${v.hv}</span>` : '—'}</td>
+          <td>${v.meaning}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('lessonContent').innerHTML = `
+        <div class="intro-box">
+          <strong>${item.intro}</strong>
+          <div class="vi-trans ${showTrans ? 'show' : ''}" style="margin-top:6px;">${item.intro_vi}</div>
+        </div>
+
+        ${sectionsHtml}
+
+        <div class="action-row">
+          <button class="toggle-btn ${showTrans ? 'active' : ''}" onclick="togglePanel('trans')">
+            🇻🇳 ${showTrans ? 'Ẩn dịch tiếng Việt' : 'Hiện dịch tiếng Việt'}
+          </button>
+          <button class="toggle-btn ${showExp ? 'active' : ''}" onclick="togglePanel('exp')">
+            💡 ${showExp ? 'Ẩn giải thích đáp án' : 'Xem giải thích đáp án'}
+          </button>
+          <button class="toggle-btn ${showVocab ? 'active' : ''}" onclick="togglePanel('vocab')">
+            📚 ${showVocab ? 'Ẩn từ vựng mới' : 'Tra từ vựng mới'}
+          </button>
+        </div>
+
+        ${questionsHtml}
+
+        <div class="panel ${showVocab ? 'show' : ''}">
+          <div class="panel-title">📚 Từ vựng mới cần lưu ý</div>
+          <table class="vocab-table">
+            <thead>
+              <tr>
+                <th>Từ vựng</th>
+                <th>Cách đọc</th>
+                <th>Hán Việt</th>
+                <th>Nghĩa tiếng Việt</th>
+              </tr>
+            </thead>
+            <tbody>${vocabRows}</tbody>
+          </table>
+        </div>
+      `;
+
+      document.getElementById('lessonContent').classList.remove('hidden');
+      document.getElementById('finishScreen').classList.remove('show');
+      document.getElementById('prevBtn').disabled = currentIdx === 0;
+      document.getElementById('prevBtn').textContent = '← Bài trước';
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.style.display = 'inline-block';
+      nextBtn.disabled = false;
+      nextBtn.textContent = currentIdx === data.length - 1 ? 'Hoàn thành & xem kết quả 🎉' : 'Bài tiếp theo →';
+    }
+
+    createPetals();
+    render();
+  </script>
+</body>
+</html>
